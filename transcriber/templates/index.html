@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحويل الكلام العربي إلى نص · Arabic Dialect Speech-to-Text</title>
+<meta name="description" content="Upload a video or record your voice: spoken Arabic, dialects included, turned into text and subtitles.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c5f25c'/%3E%3Cpath d='M14 32h4M22 24v16M30 18v28M38 24v16M46 28v8' stroke='%230b0c0a' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root { --bg:#0b0c0a; --surface:#141613; --surface2:#1b1e19; --line:#272b25; --text:#eef0e9; --muted:#8f958a; --accent:#c5f25c; --err:#ff7a6b; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:17px/1.7 "Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif; }
+a { color:var(--accent); }
+.wrap { max-width:980px; margin:0 auto; padding:32px 20px 64px; }
+header { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:24px; }
+h1 { margin:0; font-size:clamp(1.7rem,4.4vw,2.6rem); line-height:1.25; }
+.en { direction:ltr; unicode-bidi:isolate; color:var(--muted); font-size:.95rem; display:block; text-align:right; }
+.lede { margin:8px 0 0; color:var(--muted); max-width:62ch; }
+.links { display:flex; gap:10px; flex-wrap:wrap; }
+.links a { padding:7px 14px; border:1px solid var(--line); border-radius:999px; text-decoration:none; color:var(--text); font-size:.9rem; }
+.links a:hover { border-color:var(--accent); }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:22px; margin-bottom:22px; }
+.drop { display:grid; place-items:center; gap:6px; text-align:center; border:2px dashed var(--line); border-radius:14px; padding:30px 16px; cursor:pointer; transition:border-color .2s, background .2s; }
+.drop:hover, .drop.over { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 5%, transparent); }
+.drop b { font-size:1.1rem; }
+.hint { color:var(--muted); font-size:.88rem; }
+.row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:14px; }
+button { font:inherit; border-radius:999px; padding:8px 18px; cursor:pointer; border:1px solid var(--line); background:none; color:var(--text); }
+button.primary { background:var(--accent); color:#0b0c0a; border:0; font-weight:600; }
+button:disabled { opacity:.5; cursor:default; }
+button.rec { border-color:var(--err); color:var(--err); }
+.status { margin-top:16px; }
+.bar { height:8px; background:var(--bg); border-radius:6px; overflow:hidden; margin-top:8px; }
+.bar i { display:block; height:100%; width:0; background:var(--accent); transition:width .4s; }
+.error { color:var(--err); margin-top:12px; }
+.result { margin-top:18px; display:grid; gap:14px; }
+.player video, .player audio { width:100%; max-height:300px; border-radius:12px; background:#000; }
+.text { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:14px 16px; white-space:pre-wrap; font-size:1.1rem; line-height:1.9; }
+.segs { display:grid; gap:4px; max-height:320px; overflow:auto; }
+.seg { display:grid; grid-template-columns:auto 1fr; gap:12px; padding:6px 10px; border-radius:8px; cursor:pointer; }
+.seg:hover, .seg.now { background:var(--surface2); }
+.seg time { direction:ltr; color:var(--muted); font-size:.8rem; font-variant-numeric:tabular-nums; padding-top:4px; }
+h2 { margin:0 0 4px; font-size:1.3rem; }
+table { width:100%; border-collapse:collapse; font-size:.9rem; font-variant-numeric:tabular-nums; }
+th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:center; }
+th:first-child, td:first-child { text-align:right; }
+th { color:var(--muted); font-weight:500; }
+tr.chosen td { color:var(--accent); }
+.scroll { overflow-x:auto; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin:14px 0; }
+.kpi { background:var(--surface2); border-radius:12px; padding:14px; }
+.kpi b { display:block; font-size:1.5rem; direction:ltr; text-align:right; }
+.kpi span { color:var(--muted); font-size:.85rem; }
+.how p { color:var(--muted); }
+.how strong { color:var(--text); }
+footer { color:var(--muted); font-size:.85rem; margin-top:30px; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>تحويل الكلام العربي إلى نص</h1>
+      <span class="en">Arabic dialect speech-to-text</span>
+      <p class="lede">ارفع فيديو أو ملف صوت، أو سجّل بصوتك، وبيطلعلك الكلام مكتوب مع أوقاته وملف ترجمة للفيديو. مختار ليفهم اللهجات المحكية، مو بس الفصحى.</p>
+    </div>
+    <nav class="links">
+      <a href="https://github.com/KasemMAlkhalaf/arabic-speech-to-text" target="_blank" rel="noopener">الكود المصدري</a>
+      <a href="https://kasemalkhalaf.org" target="_blank" rel="noopener">Portfolio</a>
+    </nav>
+  </header>
+
+  <section class="card">
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="video/*,audio/*" hidden>
+      <b>اختار ملف فيديو أو صوت، أو اسحبو لهون</b>
+      <span class="hint">لحد {{ max_minutes }} دقائق و{{ max_mb }} ميغا · MP4, MOV, WEBM, MP3, WAV, M4A…</span>
+    </label>
+    <div class="row">
+      <button id="record" type="button">🎙️ سجّل بصوتك</button>
+      <span class="hint" id="rec-info">التسجيل بيوقف لحالو بعد دقيقة.</span>
+    </div>
+    <div class="status" id="status" hidden>
+      <div id="status-text"></div>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+    <div class="error" id="error" hidden></div>
+    <div class="result" id="result" hidden>
+      <div class="player" id="player"></div>
+      <div class="text" id="text"></div>
+      <div class="row">
+        <button class="primary" id="copy" type="button">انسخ النص</button>
+        <a id="dl-txt" class="hint" href="#">تنزيل TXT</a>
+        <a id="dl-srt" class="hint" href="#">تنزيل ترجمة SRT</a>
+        <span class="hint" id="took"></span>
+      </div>
+      <div>
+        <div class="hint">المقاطع: اضغط على أي مقطع ليشتغل من عندو</div>
+        <div class="segs" id="segs"></div>
+      </div>
+    </div>
+  </section>
+
+  {% if rows %}
+  <section class="card">
+    <h2>قدّيش دقيق؟</h2>
+    <p class="hint">جرّبت {{ rows|length }} نماذج على 200 مقطع كلام محكي ما تدرّب عليها أي نموذج منها (قسم الاختبار من مجموعة Lahgtna): 80 سوري و40 لكل من اللبناني والفلسطيني والمصري. للأمانة: نموذج الـ 13 لهجة متدرّب على قسم التدريب من نفس المجموعة، يعني مقاطع تانية بنفس الأسلوب، وهاد بيعطيه أفضلية بهالاختبار. السرعة مقاسة بخيطين (2 threads) على معالج حاسوب، متل حجم السيرفر يلي شغّال عليه الموقع.</p>
+    {% if chosen %}
+    <div class="kpis">
+      <div class="kpi"><b>{% widthratio chosen.by_dialect.sy.cer 1 100 %}%</b><span>أخطاء الأحرف بالكلام السوري (CER)</span></div>
+      <div class="kpi"><b>{% widthratio chosen.by_dialect.sy.wer 1 100 %}%</b><span>أخطاء الكلمات بالكلام السوري (WER)</span></div>
+      <div class="kpi"><b>{{ chosen.seconds_per_audio_minute_2_threads|floatformat:0 }} s</b><span>ليحوّل دقيقة كلام على معالجين</span></div>
+    </div>
+    {% endif %}
+    <div class="scroll">
+      <table>
+        <tr><th>النموذج</th><th>WER كل اللهجات</th><th>سوري</th><th>لبناني</th><th>فلسطيني</th><th>مصري</th><th>CER</th><th>ثانية لكل دقيقة</th></tr>
+        {% for name, r in rows %}
+        <tr class="{% if r == chosen %}chosen{% endif %}"><td dir="ltr" style="text-align:right">{{ name }}{% if r == chosen %} ✓{% endif %}</td>
+          <td>{% widthratio r.wer 1 100 %}%</td>
+          <td>{% widthratio r.by_dialect.sy.wer 1 100 %}%</td>
+          <td>{% widthratio r.by_dialect.lb.wer 1 100 %}%</td>
+          <td>{% widthratio r.by_dialect.ps.wer 1 100 %}%</td>
+          <td>{% widthratio r.by_dialect.eg.wer 1 100 %}%</td>
+          <td>{% widthratio r.cer 1 100 %}%</td>
+          <td>{{ r.seconds_per_audio_minute_2_threads|floatformat:0 }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+    <p class="hint">WER: نسبة الكلمات الغلط. CER: نسبة الأحرف الغلط. اللهجة ما إلها إملاء موحّد (بيكتبوا «هلق» و«هلأ»)، فـ WER بيقسى عليها، والـ CER بيعطي صورة أقرب لقدّيش النص مفهوم. الأقل أحسن.</p>
+  </section>
+  {% endif %}
+
+  <section class="card how">
+    <h2>كيف بيشتغل</h2>
+    <p><strong>الصوت.</strong> بيتسحب الصوت من الفيديو وبيتحوّل لـ 16 كيلوهرتز، وبيتشال الصمت الطويل قبل التحويل.</p>
+    <p><strong>النموذج.</strong> Whisper small متدرّب على كلام عربي محكي من 13 لهجة، محوّل لـ CTranslate2 بدقة int8 ليشتغل بسرعة على المعالج بدون كرت شاشة. اخترتو بالقياس من بين النماذج يلي بالجدول.</p>
+    <p><strong>الخصوصية.</strong> الملف بينحذف أول ما ينقرا الصوت منو، والنص بينحذف من السيرفر بعد ساعة.</p>
+  </section>
+
+  <footer>Built by <a href="https://kasemalkhalaf.org">Kasem Alkhalaf</a> · Python, faster-whisper, Django</footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const fmtTime = (t) => { const m = Math.floor(t / 60), s = Math.floor(t % 60); return `${m}:${String(s).padStart(2, "0")}`; };
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+let media = null, pollTimer = null;
+
+function showError(msg) { $("error").textContent = msg; $("error").hidden = false; $("status").hidden = true; }
+
+function setMedia(blob, isVideo) {
+  const url = URL.createObjectURL(blob);
+  $("player").innerHTML = isVideo ? `<video controls src="${url}"></video>` : `<audio controls src="${url}"></audio>`;
+  media = $("player").firstElementChild;
+  media.addEventListener("timeupdate", () => {
+    document.querySelectorAll(".seg").forEach((el) => el.classList.toggle("now", media.currentTime >= +el.dataset.start && media.currentTime < +el.dataset.end));
+  });
+}
+
+async function upload(blob, name) {
+  clearTimeout(pollTimer);
+  $("error").hidden = true; $("result").hidden = true;
+  $("status").hidden = false; $("status-text").textContent = "عم نرفع الملف…"; $("bar").style.width = "0";
+  setMedia(blob, (blob.type || "").startsWith("video"));
+  const body = new FormData(); body.append("file", blob, name);
+  let r;
+  try { r = await fetch("/api/jobs", { method: "POST", body }); } catch { return showError("انقطع الاتصال. جرّب مرة تانية."); }
+  const data = await r.json().catch(() => ({ error: "صار خطأ. جرّب مرة تانية." }));
+  if (!r.ok) return showError(data.error);
+  history.replaceState(null, "", "#job=" + data.id);   // a refresh picks the job up again
+  poll(data.id);
+}
+
+async function poll(id) {
+  const r = await fetch("/api/jobs/" + id);
+  const j = await r.json();
+  if (!r.ok) return showError(j.error);
+  if (j.status === "queued") {
+    $("status-text").textContent = j.position > 1 ? `بالدور: قبلك ${j.position - 1}` : "هلق دورك، عم نجهّز…";
+  } else if (j.status === "working") {
+    $("status-text").textContent = j.duration ? `عم نحوّل… ${fmtTime(j.duration * j.progress)} من ${fmtTime(j.duration)}` : "عم نقرا الصوت…";
+    $("bar").style.width = Math.round(j.progress * 100) + "%";
+    render(j);
+  } else if (j.status === "failed") {
+    return showError(j.error);
+  } else {
+    $("bar").style.width = "100%"; $("status").hidden = true;
+    render(j);
+    $("took").textContent = `${fmtTime(j.duration)} كلام بـ ${Math.round(j.elapsed)} ثانية`;
+    $("dl-txt").href = `/api/jobs/${id}/txt`; $("dl-srt").href = `/api/jobs/${id}/srt`;
+    return;
+  }
+  pollTimer = setTimeout(() => poll(id), 1500);
+}
+
+function render(j) {
+  if (!j.segments.length) return;
+  $("result").hidden = false;
+  $("text").textContent = j.text;
+  $("segs").innerHTML = j.segments.map((s) => `<div class="seg" data-start="${s.start}" data-end="${s.end}"><time>${fmtTime(s.start)}</time><span>${esc(s.text)}</span></div>`).join("");
+  document.querySelectorAll(".seg").forEach((el) => el.addEventListener("click", () => { if (media) { media.currentTime = +el.dataset.start; media.play(); } }));
+}
+
+$("file").addEventListener("change", () => { const f = $("file").files[0]; if (f) upload(f, f.name); });
+const drop = $("drop");
+["dragenter", "dragover"].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", (ev) => { const f = ev.dataTransfer.files[0]; if (f) upload(f, f.name); });
+$("copy").addEventListener("click", async () => { await navigator.clipboard.writeText($("text").textContent); $("copy").textContent = "انسخ ✓"; setTimeout(() => ($("copy").textContent = "انسخ النص"), 1500); });
+
+// Microphone: record up to a minute, then send it like a file.
+let recorder = null, stopTimer = null;
+$("record").addEventListener("click", async () => {
+  if (recorder) { recorder.stop(); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch { return showError("ما قدرنا نوصل للميكروفون. اسمح للمتصفح يستخدمو."); }
+  const chunks = [];
+  recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = (e) => chunks.push(e.data);
+  recorder.onstop = () => {
+    clearTimeout(stopTimer);
+    stream.getTracks().forEach((t) => t.stop());
+    $("record").textContent = "🎙️ سجّل بصوتك"; $("record").classList.remove("rec");
+    const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+    recorder = null;
+    upload(blob, "recording.webm");
+  };
+  recorder.start();
+  $("record").textContent = "⏹ وقّف التسجيل"; $("record").classList.add("rec");
+  stopTimer = setTimeout(() => recorder && recorder.stop(), 60000);
+});
+
+// Back after a refresh: show the job again while the server still keeps it (one hour).
+const resume = location.hash.match(/^#job=([\w-]+)$/);
+if (resume) { $("status").hidden = false; $("status-text").textContent = "عم نرجّع النتيجة…"; poll(resume[1]); }
+</script>
+</body>
+</html>

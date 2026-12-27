@@ -1,0 +1,118 @@
+{
+ "whisper-base (OpenAI)": {
+  "ref": "Systran/faster-whisper-base",
+  "wer": 0.6865,
+  "cer": 0.3095,
+  "by_dialect": {
+   "sy": {
+    "wer": 0.666,
+    "cer": 0.3335,
+    "clips": 80
+   },
+   "lb": {
+    "wer": 0.781,
+    "cer": 0.3609,
+    "clips": 40
+   },
+   "ps": {
+    "wer": 0.6382,
+    "cer": 0.2593,
+    "clips": 40
+   },
+   "eg": {
+    "wer": 0.6828,
+    "cer": 0.2539,
+    "clips": 40
+   }
+  },
+  "seconds_per_audio_minute_2_threads": 5.3,
+  "eval_seconds_4_threads": 946
+ },
+ "whisper-small (OpenAI)": {
+  "ref": "Systran/faster-whisper-small",
+  "wer": 0.5145,
+  "cer": 0.2266,
+  "by_dialect": {
+   "sy": {
+    "wer": 0.5101,
+    "cer": 0.2472,
+    "clips": 80
+   },
+   "lb": {
+    "wer": 0.6456,
+    "cer": 0.3089,
+    "clips": 40
+   },
+   "ps": {
+    "wer": 0.4666,
+    "cer": 0.1826,
+    "clips": 40
+   },
+   "eg": {
+    "wer": 0.4383,
+    "cer": 0.1422,
+    "clips": 40
+   }
+  },
+  "seconds_per_audio_minute_2_threads": 17.6,
+  "eval_seconds_4_threads": 2916
+ },
+ "small, 13 dialects (Lahgtna)": {
+  "ref": ".\\models\\whisper-small-arabic-dialectal-v2-ct2",
+  "wer": 0.2977,
+  "cer": 0.1209,
+  "by_dialect": {
+   "sy": {
+    "wer": 0.305,
+    "cer": 0.1409,
+    "clips": 80
+   },
+   "lb": {
+    "wer": 0.3381,
+    "cer": 0.1289,
+    "clips": 40
+   },
+   "ps": {
+    "wer": 0.2756,
+    "cer": 0.0964,
+    "clips": 40
+   },
+   "eg": {
+    "wer": 0.2623,
+    "cer": 0.0926,
+    "clips": 40
+   }
+  },
+  "seconds_per_audio_minute_2_threads": 14.5,
+  "eval_seconds_4_threads": 1471
+ },
+ "small, Levantine (MASC)": {
+  "ref": ".\\models\\whisper-small-dialect_levantine-ct2",
+  "wer": 0.5174,
+  "cer": 0.2332,
+  "by_dialect": {
+   "sy": {
+    "wer": 0.5003,
+    "cer": 0.2565,
+    "clips": 80
+   },
+   "lb": {
+    "wer": 0.6024,
+    "cer": 0.2829,
+    "clips": 40
+   },
+   "ps": {
+    "wer": 0.4725,
+    "cer": 0.1897,
+    "clips": 40
+   },
+   "eg": {
+    "wer": 0.5125,
+    "cer": 0.1749,
+    "clips": 40
+   }
+  },
+  "seconds_per_audio_minute_2_threads": 17.4,
+  "eval_seconds_4_threads": 1387
+ }
+}

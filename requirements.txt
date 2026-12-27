@@ -1,0 +1,6 @@
+# What the web app needs at run time.
+Django==6.1.4
+gunicorn==27.0.1
+faster-whisper==1.2.1
+ctranslate2==4.9.4
+av==16.1.0
